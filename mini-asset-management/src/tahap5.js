@@ -1,21 +1,24 @@
 let inventaris = [
-    { id: 1, 
-      name: "Laptop", 
-      price: 5000000, 
-      stock: 5, 
-      condition: "Baik" 
+    {
+        id: 1,
+        name: "Laptop",
+        price: 5000000,
+        stock: 5,
+        condition: "Baik"
     },
-    { id: 2, 
-      name: "Printer", 
-      price: 2000000, 
-      stock: 2, 
-      condition: "Rusak" 
+    {
+        id: 2,
+        name: "Printer",
+        price: 2000000,
+        stock: 2,
+        condition: "Rusak"
     },
-    { id: 3, 
-      name: "Meja", 
-      price: 1000000, 
-      stock: 10, 
-      condition: "Baik" 
+    {
+        id: 3,
+        name: "Meja",
+        price: 1000000,
+        stock: 10,
+        condition: "Baik"
     }
 ];
 
@@ -73,19 +76,72 @@ function hapusBarang(id) {
     return false;
 }
 
+const hitungTotalStok = () => {
+    return inventaris.reduce(function(total, barang) {
+        return total + barang.stock;
+    }, 0);
+};
+
+function tampilkanJumlahBarang() {
+    const jumlahBarang = inventaris.length;
+
+    console.log("Jumlah jenis barang: " + jumlahBarang);
+}
+
+console.log("\n===== DATA AWAL =====");
 tampilkanBarang();
 
 console.log("\n===== TAMBAH BARANG =====");
-console.log(tambahBarang(4, "Keyboard", 200000, 6, "Baik"));
+
+const hasilTambah = tambahBarang(
+    4,
+    "Keyboard",
+    200000,
+    6,
+    "Baik"
+);
+
+console.log("Barang berhasil ditambahkan:");
+console.log(hasilTambah);
 
 console.log("\n===== CARI BARANG =====");
-console.log(cariBarang(2));
+
+const hasilCari = cariBarang(2);
+
+if (hasilCari) {
+    console.log("Barang ditemukan:");
+    console.log(hasilCari);
+} else {
+    console.log("Barang tidak ditemukan");
+}
 
 console.log("\n===== UBAH BARANG =====");
-console.log(ubahBarang(1, "Laptop ASUS", 8));
+
+const hasilUbah = ubahBarang(1, "Laptop ASUS", 8);
+
+if (hasilUbah) {
+    console.log("Data barang berhasil diubah");
+} else {
+    console.log("Barang tidak ditemukan");
+}
 
 console.log("\n===== HAPUS BARANG =====");
-console.log(hapusBarang(3));
 
-console.log("\n===== DATA TERBARU =====");
+const hasilHapus = hapusBarang(3);
+
+if (hasilHapus) {
+    console.log("Barang berhasil dihapus");
+} else {
+    console.log("Barang tidak ditemukan");
+}
+
+console.log("\n===== JUMLAH BARANG =====");
+tampilkanJumlahBarang();
+
+console.log("\n===== TOTAL STOK =====");
+console.log("Total seluruh stok: " + hitungTotalStok());
+
+console.log("\n===== DATA INVENTARIS TERBARU =====");
 tampilkanBarang();
+
+console.log("\n===== PROGRAM SELESAI =====");
