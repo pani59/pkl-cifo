@@ -1,3 +1,4 @@
+
 const inventaris = require("./data");
 
 function tampilkanBarang() {
@@ -16,140 +17,114 @@ Kondisi   : ${barang.condition}
     });
 }
 
-function tambahBarang(name, category, price, stock, condition) {
-
-    if (!name || !category || !condition ||
-        !Number.isFinite(price) || !Number.isFinite(stock) ||
-        price <= 0 || stock < 0 ||
-        !Number.isInteger(stock) ||
-        !["Baik", "Rusak"].includes(condition)) {
-        console.log("Input barang tidak valid!");
-        return false;
-    }
-
-    const idBaru = inventaris.length > 0
-        ? Math.max(...inventaris.map((barang) => barang.id)) + 1
-        : 1;
-
-    const barangBaru = {
-        id: idBaru,
-        name: name,
-        category: category,
-        price: price,
-        stock: stock,
-        condition: condition
-    };
-
+function tambahBarang(barangBaru) {
     inventaris.push(barangBaru);
-
     console.log("Barang berhasil ditambahkan!");
-    return barangBaru;
 }
 
 function cariBarang(id) {
-    const barang = inventaris.find((item) => item.id === id);
+    const barang = inventaris.find(
+        (item) => item.id === id
+    );
 
-    if (!barang) {
-        console.log("Barang dengan ID tersebut tidak ditemukan!");
-        return null;
+    if (barang) {
+        console.log("Barang ditemukan:", barang);
+        return barang;
     }
 
-    return barang;
+    console.log("Barang tidak ditemukan!");
+    return null;
 }
 
 function ubahBarang(id, dataBaru) {
-    const barang = cariBarang(id);
+    const index = inventaris.findIndex(
+        (item) => item.id === id
+    );
 
-    if (!barang) {
-        return false;
+    if (index !== -1) {
+        inventaris[index] = {
+            ...inventaris[index],
+            ...dataBaru
+        };
+
+        console.log("Barang berhasil diubah!");
+        return true;
     }
 
-    const { name, category, price, stock, condition } = dataBaru;
-
-    if (
-        typeof name !== "string" || !name.trim() ||
-        typeof category !== "string" || !category.trim() ||
-        !Number.isFinite(price) || price <= 0 ||
-        !Number.isInteger(stock) || stock < 0 ||
-        !["Baik", "Rusak"].includes(condition)
-    ) {
-        console.log("Data perubahan tidak valid!");
-        return false;
-    }
-
-    barang.name = name;
-    barang.category = category;
-    barang.price = price;
-    barang.stock = stock;
-    barang.condition = condition;
-
-    console.log("Data barang berhasil diubah!");
-    return true;
+    console.log("Barang tidak ditemukan!");
+    return false;
 }
 
 function hapusBarang(id) {
-    const index = inventaris.findIndex((item) => item.id === id);
+    const index = inventaris.findIndex(
+        (item) => item.id === id
+    );
 
-    if (index === -1) {
-        console.log("Barang tidak ditemukan!");
-        return false;
+    if (index !== -1) {
+        inventaris.splice(index, 1);
+        console.log("Barang berhasil dihapus!");
+        return true;
     }
 
-    inventaris.splice(index, 1);
-
-    console.log("Barang berhasil dihapus!");
-    return true;
+    console.log("Barang tidak ditemukan!");
+    return false;
 }
 
 function filterKategori(kategori) {
-    return inventaris.filter((barang) =>
-        barang.category.toLowerCase() === kategori.toLowerCase()
-    );
-}
-
-function filterKondisi(kondisi) {
-    return inventaris.filter((barang) =>
-        barang.condition.toLowerCase() === kondisi.toLowerCase()
+    return inventaris.filter(
+        (barang) =>
+            barang.category.toLowerCase() ===
+            kategori.toLowerCase()
     );
 }
 
 function totalStok() {
-    return inventaris.reduce((total, barang) => {
-        return total + barang.stock;
-    }, 0);
+    return inventaris.reduce(
+        (total, barang) => total + barang.stock,
+        0
+    );
 }
 
-function totalNilai() {
-    return inventaris.reduce((total, barang) => {
-        return total + (barang.price * barang.stock);
-    }, 0);
+function totalNilaiInventaris() {
+    return inventaris.reduce(
+        (total, barang) =>
+            total + barang.price * barang.stock,
+        0
+    );
 }
 
 function statistikKondisi() {
-    const baik = inventaris.filter((barang) =>
-        barang.condition === "Baik"
-    ).length;
+    const statistik = {};
 
-    const rusak = inventaris.filter((barang) =>
-        barang.condition === "Rusak"
-    ).length;
+    inventaris.forEach((barang) => {
+        statistik[barang.condition] =
+            (statistik[barang.condition] || 0) +
+            barang.stock;
+    });
 
-    return {
-        baik: baik,
-        rusak: rusak
-    };
+    return statistik;
+}
+
+function ringkasanInventaris() {
+    console.log("\n===== RINGKASAN INVENTARIS =====");
+    console.log("Jumlah jenis barang :", inventaris.length);
+    console.log("Total stok barang   :", totalStok());
+    console.log(
+        "Total nilai barang  : Rp" +
+        totalNilaiInventaris()
+    );
+    console.log("Statistik kondisi   :", statistikKondisi());
 }
 
 module.exports = {
-    inventaris,
     tampilkanBarang,
     tambahBarang,
     cariBarang,
     ubahBarang,
     hapusBarang,
     filterKategori,
-    filterKondisi,
     totalStok,
-    totalNilai,
-    statistikKondisi
+    totalNilaiInventaris,
+    statistikKondisi,
+    ringkasanInventaris
 };
