@@ -1,9 +1,10 @@
 const assets = require("./assets");
 
-// MENU UTAMA
 console.log("================================");
 console.log("     MINI ASSET MANAGEMENT");
 console.log("================================");
+
+console.log("\n===== DATA INVENTARIS =====");
 
 assets.tampilkanBarang();
 
@@ -19,7 +20,9 @@ assets.tambahBarang(
 
 console.log("\n===== CARI BARANG =====");
 
-console.log(assets.cariBarang(1));
+const hasilCari = assets.cariBarang(1);
+
+console.log(hasilCari);
 
 console.log("\n===== UBAH BARANG =====");
 
@@ -45,7 +48,7 @@ console.log(assets.filterKondisi("Rusak"));
 
 console.log("\n===== TOTAL STOK =====");
 
-console.log("Total stok: " + assets.totalStok());
+console.log("Total stok:", assets.totalStok());
 
 console.log("\n===== TOTAL NILAI =====");
 
@@ -58,3 +61,7 @@ console.log(assets.statistikKondisi());
 console.log("\n===== DATA AKHIR INVENTARIS =====");
 
 assets.tampilkanBarang();
+
+console.log("\n================================");
+console.log("    PROGRAM SELESAI DIJALANKAN");
+console.log("================================");
