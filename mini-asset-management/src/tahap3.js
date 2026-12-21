@@ -11,7 +11,9 @@ let daftarBarang = [
     "Mouse"
 ];
 
-console.log("===== DAFTAR BARANG =====");
+console.log("==================================");
+console.log("          DAFTAR BARANG");
+console.log("==================================");
 
 for (let i = 0; i < daftarBarang.length; i++) {
     console.log(`${i + 1}. ${daftarBarang[i]}`);
@@ -19,27 +21,32 @@ for (let i = 0; i < daftarBarang.length; i++) {
 
 daftarBarang.push("Scanner");
 
-console.log("\nSetelah menambahkan barang:");
+console.log("\n===== SETELAH MENAMBAHKAN BARANG =====");
 console.log(daftarBarang);
 
 daftarBarang.splice(0, 1);
 
-console.log("\nSetelah menghapus barang:");
+console.log("\n===== SETELAH MENGHAPUS BARANG =====");
 console.log(daftarBarang);
 
 let cariBarang = "Printer";
 
 let hasilCari = daftarBarang.indexOf(cariBarang);
 
+console.log("\n===== PENCARIAN BARANG =====");
+
 if (hasilCari !== -1) {
-    console.log(`\nBarang ${cariBarang} ditemukan pada index ${hasilCari}`);
+    console.log(`Barang ${cariBarang} ditemukan pada index ${hasilCari}`);
 } else {
-    console.log("\nBarang tidak ditemukan");
+    console.log(`Barang ${cariBarang} tidak ditemukan`);
 }
 
-console.log("\nJumlah barang: " + daftarBarang.length);
+console.log("\n===== JUMLAH BARANG =====");
+console.log(`Jumlah barang: ${daftarBarang.length}`);
 
 daftarBarang.pop();
 
-console.log("\nSetelah menggunakan pop():");
+console.log("\n===== SETELAH MENGGUNAKAN POP() =====");
 console.log(daftarBarang);
+
+console.log("\n===== PROGRAM SELESAI =====");
