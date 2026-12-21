@@ -4,45 +4,40 @@ console.log("================================");
 console.log("     MINI ASSET MANAGEMENT");
 console.log("================================");
 
-console.log("\n===== DATA INVENTARIS =====");
-
 assets.tampilkanBarang();
 
 console.log("\n===== TAMBAH BARANG =====");
 
-assets.tambahBarang(
-    "Tablet",
-    "Elektronik",
-    3000000,
-    4,
-    "Baik"
-);
+assets.tambahBarang({
+    id: 11,
+    name: "Tablet",
+    category: "Elektronik",
+    price: 3000000,
+    stock: 4,
+    condition: "Baik"
+});
 
-console.log("\n===== CARI BARANG =====");
+console.log("\n===== CARI BARANG ID 1 =====");
 
-const hasilCari = assets.cariBarang(1);
+console.log(assets.cariBarang(1));
 
-console.log(hasilCari);
-
-console.log("\n===== UBAH BARANG =====");
+console.log("\n===== UBAH BARANG ID 1 =====");
 
 assets.ubahBarang(1, {
     name: "Laptop ASUS",
-    category: "Elektronik",
-    price: 6000000,
     stock: 7,
     condition: "Baik"
 });
 
-console.log("\n===== HAPUS BARANG =====");
+console.log("\n===== HAPUS BARANG ID 10 =====");
 
 assets.hapusBarang(10);
 
-console.log("\n===== FILTER KATEGORI =====");
+console.log("\n===== FILTER ELEKTRONIK =====");
 
 console.log(assets.filterKategori("Elektronik"));
 
-console.log("\n===== FILTER KONDISI =====");
+console.log("\n===== FILTER BARANG RUSAK =====");
 
 console.log(assets.filterKondisi("Rusak"));
 
@@ -50,13 +45,18 @@ console.log("\n===== TOTAL STOK =====");
 
 console.log("Total stok:", assets.totalStok());
 
-console.log("\n===== TOTAL NILAI =====");
+console.log("\n===== TOTAL NILAI INVENTARIS =====");
 
-console.log("Total nilai: Rp" + assets.totalNilai());
+console.log(
+    "Total nilai: Rp" +
+    assets.totalNilaiInventaris().toLocaleString("id-ID")
+);
 
 console.log("\n===== STATISTIK KONDISI =====");
 
 console.log(assets.statistikKondisi());
+
+assets.ringkasanInventaris();
 
 console.log("\n===== DATA AKHIR INVENTARIS =====");
 
