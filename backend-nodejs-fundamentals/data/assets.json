@@ -18,17 +18,9 @@
     {
         "id": 3,
         "name": "Meja",
-        "category": "Elektronik",
+        "category": "Furniture",
         "price": 800000,
         "stock": 10,
-        "condition": "Baik"
-    },
-    {
-        "id": 4,
-        "name": "Printer",
-        "category": "Elektronik",
-        "price": 2000000,
-        "stock": 3,
         "condition": "Baik"
     }
 ]
