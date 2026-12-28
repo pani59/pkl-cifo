@@ -16,7 +16,8 @@ async function bacaData() {
 async function simpanData(data) {
     await fs.writeFile(
         filePath,
-        JSON.stringify(data, null, 4)
+        JSON.stringify(data, null, 4),
+        "utf8"
     );
 }
 
@@ -34,13 +35,26 @@ function bacaBody(req) {
     return new Promise((resolve, reject) => {
         let body = "";
 
-        req.on("data", (chunk) => {
+        req.on("data", chunk => {
             body += chunk;
         });
 
         req.on("end", () => {
             try {
-                resolve(body ? JSON.parse(body) : {});
+                const data = body ? JSON.parse(body) : {};
+
+                if (
+                    !data ||
+                    typeof data !== "object" ||
+                    Array.isArray(data)
+                ) {
+                    return reject(
+                        new Error("Body harus berupa JSON object")
+                    );
+                }
+
+                resolve(data);
+
             } catch (error) {
                 reject(new Error("JSON tidak valid"));
             }
@@ -52,6 +66,7 @@ function bacaBody(req) {
 
 
 function validasiBarang(barang) {
+
     const wajib = [
         "name",
         "category",
@@ -61,6 +76,7 @@ function validasiBarang(barang) {
     ];
 
     for (const field of wajib) {
+
         if (
             barang[field] === undefined ||
             barang[field] === null ||
@@ -73,7 +89,10 @@ function validasiBarang(barang) {
     if (
         typeof barang.name !== "string" ||
         typeof barang.category !== "string" ||
-        typeof barang.condition !== "string"
+        typeof barang.condition !== "string" ||
+        !barang.name.trim() ||
+        !barang.category.trim() ||
+        !barang.condition.trim()
     ) {
         return "Nama, kategori, dan kondisi harus berupa teks";
     }
@@ -97,32 +116,44 @@ function validasiBarang(barang) {
 
 
 const server = http.createServer(async (req, res) => {
+
     try {
-        const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+
+        const url = new URL(
+            req.url,
+            `http://${req.headers.host || "localhost"}`
+        );
+
         const method = req.method;
         const pathname = url.pathname;
 
         
         if (method === "GET" && pathname === "/") {
+
             return kirimResponse(res, 200, {
                 message: "Server inventaris berhasil dijalankan"
             });
+
         }
 
         
         const inventaris = await bacaData();
 
+        if (!Array.isArray(inventaris)) {
+            throw new Error("Data inventaris tidak valid");
+        }
+
         
         if (method === "GET" && pathname === "/assets") {
+
             const category = url.searchParams.get("category");
 
             let hasil = inventaris;
 
             if (category) {
-                hasil = inventaris.filter(
-                    (barang) =>
-                        barang.category.toLowerCase() ===
-                        category.toLowerCase()
+                hasil = inventaris.filter(barang =>
+                    barang.category.toLowerCase() ===
+                    category.toLowerCase()
                 );
             }
 
@@ -130,17 +161,19 @@ const server = http.createServer(async (req, res) => {
                 message: "Data inventaris berhasil diambil",
                 data: hasil
             });
+
         }
 
         
         const cocok = pathname.match(/^\/assets\/(\d+)$/);
 
-       
+        
         if (method === "GET" && cocok) {
+
             const id = Number(cocok[1]);
 
             const barang = inventaris.find(
-                (item) => item.id === id
+                item => item.id === id
             );
 
             if (!barang) {
@@ -153,10 +186,12 @@ const server = http.createServer(async (req, res) => {
                 message: "Barang berhasil ditemukan",
                 data: barang
             });
+
         }
 
         
         if (method === "POST" && pathname === "/assets") {
+
             const body = await bacaBody(req);
 
             const error = validasiBarang(body);
@@ -167,8 +202,9 @@ const server = http.createServer(async (req, res) => {
                 });
             }
 
+            
             const idBaru = inventaris.length > 0
-                ? Math.max(...inventaris.map((item) => item.id)) + 1
+                ? Math.max(...inventaris.map(item => item.id)) + 1
                 : 1;
 
             const barangBaru = {
@@ -180,6 +216,7 @@ const server = http.createServer(async (req, res) => {
                 condition: body.condition
             };
 
+            
             inventaris.push(barangBaru);
 
             await simpanData(inventaris);
@@ -188,14 +225,16 @@ const server = http.createServer(async (req, res) => {
                 message: "Barang berhasil ditambahkan",
                 data: barangBaru
             });
+
         }
 
         
         if (method === "PATCH" && cocok) {
+
             const id = Number(cocok[1]);
 
             const index = inventaris.findIndex(
-                (item) => item.id === id
+                item => item.id === id
             );
 
             if (index === -1) {
@@ -206,10 +245,27 @@ const server = http.createServer(async (req, res) => {
 
             const body = await bacaBody(req);
 
-            
-            if ("id" in body) {
+            const fieldDiizinkan = [
+                "name",
+                "category",
+                "price",
+                "stock",
+                "condition"
+            ];
+
+            const fieldTidakDiizinkan = Object.keys(body).filter(
+                field => !fieldDiizinkan.includes(field)
+            );
+
+            if (fieldTidakDiizinkan.length > 0) {
                 return kirimResponse(res, 400, {
-                    message: "ID barang tidak boleh diubah"
+                    message: "Terdapat field yang tidak diizinkan"
+                });
+            }
+
+            if (Object.keys(body).length === 0) {
+                return kirimResponse(res, 400, {
+                    message: "Data yang diubah tidak boleh kosong"
                 });
             }
 
@@ -234,14 +290,16 @@ const server = http.createServer(async (req, res) => {
                 message: "Barang berhasil diubah",
                 data: barangUpdate
             });
+
         }
 
-       
+        
         if (method === "DELETE" && cocok) {
+
             const id = Number(cocok[1]);
 
             const index = inventaris.findIndex(
-                (item) => item.id === id
+                item => item.id === id
             );
 
             if (index === -1) {
@@ -258,6 +316,7 @@ const server = http.createServer(async (req, res) => {
                 message: "Barang berhasil dihapus",
                 data: barangDihapus
             });
+
         }
 
         
@@ -266,17 +325,24 @@ const server = http.createServer(async (req, res) => {
         });
 
     } catch (error) {
-        const statusCode = error.message === "JSON tidak valid"
-            ? 400
-            : 500;
+
+        const statusCode = [
+            "JSON tidak valid",
+            "Body harus berupa JSON object"
+        ].includes(error.message) ? 400 : 500;
 
         return kirimResponse(res, statusCode, {
-            message: error.message || "Terjadi kesalahan pada server"
+            message: error.message ||
+                "Terjadi kesalahan pada server"
         });
+
     }
+
 });
 
 
 server.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
+    console.log(
+        `Server berjalan di http://localhost:${PORT}`
+    );
 });
